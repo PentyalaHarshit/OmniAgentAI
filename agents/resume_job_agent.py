@@ -1,5 +1,6 @@
 import re
 from llm import ask_llm, is_llm_unavailable
+from utils.scores import compute_ats_score
 
 
 class ResumeJobAgent:
@@ -85,6 +86,7 @@ class ResumeJobAgent:
             }
 
         overlap = self._keyword_overlap(resume, job_description)
+        ats = compute_ats_score(resume, job_description, overlap)
 
         system = """You are an expert career coach and technical recruiter.
 Compare the candidate resume to the job description.
@@ -125,6 +127,8 @@ JOB DESCRIPTION:
 
         result = {
             "match_percent": overlap["match_percent"],
+            "ats_score": ats["ats_score"],
+            "ats": ats,
             "keyword_overlap": overlap,
             "analysis": analysis,
         }

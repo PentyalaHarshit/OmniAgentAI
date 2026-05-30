@@ -1,1 +1,99 @@
-<!DOCTYPE html><html><head><title>OmniAgentAI</title><link rel="stylesheet" href="/static/style.css"></head><body><div class="app"><h1>OmniAgentAI</h1><div id="chat"></div><section class="resume-panel"><h2>Resume vs Job</h2><p class="hint">Paste or upload a resume and job description to compare fit, gaps, and tailoring tips.</p><div class="resume-inputs"><div class="resume-col"><label for="resumeText">Resume</label><textarea id="resumeText" rows="6" placeholder="Paste resume text or upload a file below"></textarea><input id="resumeFile" type="file" accept=".pdf,.docx,.txt,.csv"/></div><div class="resume-col"><label for="jobText">Job description</label><textarea id="jobText" rows="6" placeholder="Paste the job posting"></textarea><input id="jobFile" type="file" accept=".pdf,.docx,.txt,.csv"/></div></div><button type="button" class="compare-btn" onclick="compareResumeJob()">Compare resume &amp; job</button></section><section class="resume-panel github-panel"><h2>GitHub Repo Analyzer</h2><p class="hint">Analyze a GitHub URL or this project folder — get health review, fix suggestions, and a generated README.</p><label for="githubRepo">Repository URL or owner/repo</label><input id="githubRepo" type="text" placeholder="https://github.com/owner/repo or owner/repo (leave empty for local workspace)"/><button type="button" class="compare-btn github-analyze-btn" onclick="analyzeGithubRepo()">Analyze repository</button></section><div class="upload-bar"><input id="file" type="file" accept=".pdf,.docx,.txt,.csv"/><button onclick="uploadFile()">Upload Document (RAG)</button></div><div class="bar"><input id="msg" placeholder="Ask weather, code, resume match, GitHub, RAG..."/><button onclick="sendMsg()">Send</button><button onclick="startVoice()" class="voice-btn">Voice</button></div><p class="hint">Upload PDF/DOCX/TXT/CSV to RAG, or use Resume vs Job above. Chat: use RESUME: and JOB DESCRIPTION: labels.</p></div><script src="/static/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>OmniAgentAI</title>
+  <link rel="stylesheet" href="/static/style.css?v=4"/>
+</head>
+<body>
+  <div class="app">
+    <header class="top-header">
+      <h1>OmniAgentAI</h1>
+      <p class="tagline">Multi-agent dashboard — chat, analyze repos, score resumes</p>
+    </header>
+
+    <div class="dashboard-grid">
+      <aside class="sidebar">
+        <div class="score-card" id="repoHealthCard">
+          <h3>Repo Health Score</h3>
+          <div class="score-ring" data-score="0">
+            <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg repo-ring" cx="60" cy="60" r="52"/></svg>
+            <span class="score-value" id="repoHealthValue">—</span>
+          </div>
+          <p class="score-grade" id="repoHealthGrade">Analyze a repository</p>
+          <ul class="score-breakdown" id="repoHealthBreakdown"></ul>
+        </div>
+
+        <div class="score-card" id="atsScoreCard">
+          <h3>ATS Resume Score</h3>
+          <div class="score-ring" data-score="0">
+            <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg ats-ring" cx="60" cy="60" r="52"/></svg>
+            <span class="score-value" id="atsScoreValue">—</span>
+          </div>
+          <p class="score-grade" id="atsScoreGrade">Compare resume &amp; job</p>
+          <ul class="score-breakdown" id="atsScoreBreakdown"></ul>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <section class="panel agent-panel">
+          <div class="panel-head">
+            <h2>Agent Execution</h2>
+            <span class="badge" id="execRoute">idle</span>
+            <span class="exec-time" id="execDuration"></span>
+          </div>
+          <ol class="exec-steps" id="execSteps">
+            <li class="exec-step pending"><span class="step-icon">○</span><span class="step-body">Waiting for agent run…</span></li>
+          </ol>
+          <details class="exec-details">
+            <summary>Raw agent output</summary>
+            <pre id="execRaw">—</pre>
+          </details>
+        </section>
+
+        <section id="chat" class="chat-log" aria-live="polite"></section>
+
+        <div class="bar chat-bar">
+          <input id="msg" type="text" placeholder="Ask anything — routes to coding, GitHub, resume, RAG…"/>
+          <button type="button" onclick="sendMsg()">Send</button>
+          <button type="button" class="voice-btn" onclick="startVoice()">Voice</button>
+        </div>
+
+        <section class="panel">
+          <h2>GitHub Clone + Analysis</h2>
+          <p class="hint">Clone into workspace/repos, then run health analysis and README generation.</p>
+          <input id="githubRepo" type="text" placeholder="https://github.com/owner/repo"/>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" onclick="analyzeGithubRepo(false)">Analyze only</button>
+            <button type="button" class="btn-primary github-analyze-btn" onclick="analyzeGithubRepo(true)">Clone &amp; analyze</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Resume vs Job</h2>
+          <div class="resume-inputs">
+            <div class="resume-col">
+              <label for="resumeText">Resume</label>
+              <textarea id="resumeText" rows="4" placeholder="Paste resume…"></textarea>
+              <input id="resumeFile" type="file" accept=".pdf,.docx,.txt,.csv"/>
+            </div>
+            <div class="resume-col">
+              <label for="jobText">Job description</label>
+              <textarea id="jobText" rows="4" placeholder="Paste job posting…"></textarea>
+              <input id="jobFile" type="file" accept=".pdf,.docx,.txt,.csv"/>
+            </div>
+          </div>
+          <button type="button" class="btn-primary compare-btn" onclick="compareResumeJob()">Compare &amp; score ATS</button>
+        </section>
+
+        <div class="upload-bar">
+          <input id="file" type="file" accept=".pdf,.docx,.txt,.csv"/>
+          <button type="button" onclick="uploadFile()">Upload to RAG</button>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>

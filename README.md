@@ -13,6 +13,13 @@ uvicorn app:app --reload
 
 Open http://127.0.0.1:8000
 
+## Dashboard
+
+- **Agent Execution Panel** — live route, ToT plan steps, timing, raw output
+- **Repo Health Score** — 0–100 grade from README, tests, CI, security checks
+- **ATS Resume Score** — keyword, sections, metrics, contact, formatting breakdown
+- **GitHub Clone + Analysis** — shallow clone to `workspace/repos/` then analyze
+
 ## Try
 
 - Write Python code to add two numbers

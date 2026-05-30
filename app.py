@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from pydantic import BaseModel
 from io import BytesIO
+import time
 import zipfile
 import xml.etree.ElementTree as ET
 from config import KNOWLEDGE_DIR
@@ -37,6 +38,31 @@ class ResumeCompareRequest(BaseModel):
 class GitHubAnalyzeRequest(BaseModel):
     repo: str = ""
     local_path: str = ""
+    clone: bool = False
+
+
+def _build_execution(route: str, result: dict, duration_ms: int) -> dict:
+    tot = result.get("tot_plan") or {}
+    selected = tot.get("selected") or {}
+    steps = [
+        {"id": 1, "name": "Router", "status": "completed", "detail": f"Route → {route}"},
+        {
+            "id": 2,
+            "name": "Planner (Tree of Thoughts)",
+            "status": "completed",
+            "detail": selected.get("path", "llm") + ": " + (selected.get("reason") or ""),
+        },
+        {"id": 3, "name": f"Agent ({route})", "status": "completed", "detail": "Executed specialist agent"},
+        {"id": 4, "name": "Summarizer", "status": "completed", "detail": "Formatted final response"},
+    ]
+    return {
+        "route": route,
+        "steps": steps,
+        "tot_plan": tot,
+        "raw_result": result.get("raw_result"),
+        "final": result.get("final"),
+        "duration_ms": duration_ms,
+    }
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
@@ -155,15 +181,22 @@ def github_analyze(payload: GitHubAnalyzeRequest):
         agent = GitHubAgent()
         repo = payload.repo.strip()
         local_path = payload.local_path.strip()
-        result = agent.analyze(
-            repo_ref=repo or None,
-            local_path=local_path or None,
-        )
+        if payload.clone and repo:
+            result = agent.clone_and_analyze(repo)
+        else:
+            result = agent.analyze(
+                repo_ref=repo or None,
+                local_path=local_path or None,
+            )
         if result.get("error"):
             return JSONResponse({"error": result["error"]}, status_code=400)
 
         return {
             "route": "github",
+            "health_score": result.get("health_score"),
+            "health_grade": result.get("health_grade"),
+            "health": result.get("health"),
+            "clone": (result.get("facts") or {}).get("clone"),
             "result": result,
             "final": result.get("final", result.get("analysis", "")),
         }
@@ -186,11 +219,16 @@ def resume_compare(payload: ResumeCompareRequest):
 
         analysis = result.get("analysis", "")
         score = result.get("match_percent")
-        final = f"Match (keywords): {score}%\n\n{analysis}" if score is not None else analysis
+        ats = result.get("ats_score")
+        final = analysis
+        if ats is not None:
+            final = f"ATS score: {ats}/100\nKeyword match: {score}%\n\n{analysis}"
 
         return {
             "route": "resume",
             "match_percent": score,
+            "ats_score": ats,
+            "ats": result.get("ats"),
             "keyword_overlap": result.get("keyword_overlap"),
             "result": result,
             "final": final,
@@ -208,15 +246,27 @@ def chat(payload: ChatRequest):
         if router_agent is None or react_loop is None or memory is None:
             return JSONResponse({"error": "Server not fully initialized"}, status_code=500)
 
+        started = time.time()
         route = router_agent.route(query)
         result = react_loop.run(query=query, route=route)
+        duration_ms = int((time.time() - started) * 1000)
+        execution = _build_execution(route, result, duration_ms)
+
         try:
             memory.save(query, str(result))
         except Exception:
-            # Don't fail the whole request if saving memory fails
             pass
 
-        return {"route": route, "result": result}
+        payload = {"route": route, "result": result, "execution": execution}
+        if route == "resume" and isinstance(result.get("raw_result"), dict):
+            raw = result["raw_result"]
+            payload["ats_score"] = raw.get("ats_score")
+            payload["match_percent"] = raw.get("match_percent")
+        if route == "github" and isinstance(result.get("raw_result"), dict):
+            raw = result["raw_result"]
+            payload["health_score"] = raw.get("health_score")
+            payload["health_grade"] = raw.get("health_grade")
+        return payload
     except Exception as e:
         return JSONResponse({"error": f"Internal error: {e}"}, status_code=500)
 

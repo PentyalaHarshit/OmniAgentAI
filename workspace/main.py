@@ -1,1 +1,9 @@
-[LLM unavailable: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=10)]
+# Get user input as text and convert directly to integers
+num1 = int(input("Enter first number: "))
+num2 = int(input("Enter second number: "))
+
+# Calculate the sum using the + operator
+result = num1 + num2
+
+# Display the output
+print("The sum is:", result)

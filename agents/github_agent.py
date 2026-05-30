@@ -92,8 +92,19 @@ cd {facts.get('repo_name', 'project')}
 See LICENSE file.
 """
 
+    def clone_and_analyze(self, repo_ref: str) -> dict:
+        facts = self.tool.clone_and_analyze(repo_ref)
+        if facts.get("error"):
+            return facts
+        return self._analyze_facts(facts)
+
     def analyze(self, repo_ref: str | None = None, local_path: str | None = None) -> dict:
         facts = self.tool.analyze(repo_ref=repo_ref, local_path=local_path)
+        if facts.get("error"):
+            return facts
+        return self._analyze_facts(facts)
+
+    def _analyze_facts(self, facts: dict) -> dict:
         if facts.get("error"):
             return facts
 
@@ -159,13 +170,16 @@ Base content only on the snapshot below; use placeholders where information is m
         elif is_llm_unavailable(generated_readme):
             result["generated_readme"] = self._template_readme(facts)
 
-        health = facts.get("checks", {})
-        score = sum(1 for k, v in health.items() if v is True and k.startswith("has_"))
-        total = sum(1 for k in health if k.startswith("has_"))
-        result["health_checks_passed"] = f"{score}/{total}" if total else "n/a"
+        health = facts.get("health") or {}
+        result["health_score"] = health.get("score", 0)
+        result["health_grade"] = health.get("grade", "—")
+        result["health"] = health
+        passed = sum(1 for k, v in (facts.get("checks") or {}).items() if k.startswith("has_") and v)
+        total = sum(1 for k in (facts.get("checks") or {}) if k.startswith("has_"))
+        result["health_checks_passed"] = f"{passed}/{total}" if total else "n/a"
 
         result["final"] = (
-            f"Health checks passed: {result['health_checks_passed']}\n\n"
+            f"Repo health score: {result['health_score']}/100 ({result['health_grade']})\n\n"
             f"{result['analysis']}\n\n"
             f"---\n\n## Generated README\n\n{result['generated_readme']}"
         )
@@ -184,6 +198,11 @@ Base content only on the snapshot below; use placeholders where information is m
                 "repo analyzer", "repository analyzer",
             )
         )
+
+        wants_clone = any(w in lower for w in ("clone", "git clone", "clone and analyze"))
+
+        if wants_clone and repo_ref:
+            return self.clone_and_analyze(repo_ref)
 
         if wants_analyze or repo_ref:
             return self.analyze(repo_ref=repo_ref or q)

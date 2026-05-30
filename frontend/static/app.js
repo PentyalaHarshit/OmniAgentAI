@@ -1,266 +1,330 @@
-async function sendMsg(){
-	const inp = document.getElementById('msg');
-	const chat = document.getElementById('chat');
-	const text = inp.value.trim();
-	if(!text) return;
+const RING_CIRC = 327;
 
-	chat.innerHTML += `<div class="msg user"><b>You:</b> ${text}</div>`;
-	inp.value = '';
+function setScoreRing(ringEl, score) {
+	const fg = ringEl && ringEl.querySelector('.ring-fg');
+	const val = ringEl && ringEl.querySelector('.score-value');
+	const n = Math.max(0, Math.min(100, Number(score) || 0));
+	if (fg) fg.style.strokeDashoffset = String(RING_CIRC - (RING_CIRC * n) / 100);
+	if (val) val.textContent = score == null || score === '' ? '—' : String(n);
+}
 
-	let r;
-	try{
-		r = await fetch('/chat', {
-			method: 'POST',
-			headers: {'Content-Type': 'application/json'},
-			body: JSON.stringify({message: text})
+function updateRepoHealth(data) {
+	const score = data && (data.health_score ?? data.score);
+	const health = (data && data.health) || {};
+	const grade = (data && data.health_grade) || health.grade || '';
+	document.getElementById('repoHealthGrade').textContent = grade
+		? `Grade ${grade} — ${score}/100`
+		: 'Analyze a repository';
+	setScoreRing(document.querySelector('#repoHealthCard .score-ring'), score);
+	const list = document.getElementById('repoHealthBreakdown');
+	list.innerHTML = '';
+	const bd = health.breakdown || {};
+	Object.keys(bd).forEach((k) => {
+		const item = bd[k];
+		const li = document.createElement('li');
+		li.textContent = `${k.replace('has_', '')}: ${item.passed ? '✓' : '✗'} (${item.points || 0} pts)`;
+		list.appendChild(li);
+	});
+	if (health.penalties && health.penalties.length) {
+		health.penalties.forEach((p) => {
+			const li = document.createElement('li');
+			li.textContent = `⚠ ${p.reason}`;
+			list.appendChild(li);
 		});
-	} catch(err){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> Network error: ${err.message}</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	}
+}
+
+function updateAtsScore(data) {
+	const score = data && (data.ats_score ?? (data.ats && data.ats.ats_score));
+	const ats = (data && data.ats) || {};
+	const grade = (ats.grade || '');
+	document.getElementById('atsScoreGrade').textContent = grade
+		? `${grade} — ${score}/100`
+		: 'Compare resume & job';
+	setScoreRing(document.querySelector('#atsScoreCard .score-ring'), score);
+	const list = document.getElementById('atsScoreBreakdown');
+	list.innerHTML = '';
+	const bd = ats.breakdown || {};
+	Object.keys(bd).forEach((k) => {
+		const item = bd[k];
+		const li = document.createElement('li');
+		li.textContent = `${k}: ${item.score}/${item.max} — ${item.detail}`;
+		list.appendChild(li);
+	});
+	(ats.tips || []).slice(0, 4).forEach((t) => {
+		const li = document.createElement('li');
+		li.textContent = `→ ${t}`;
+		list.appendChild(li);
+	});
+}
+
+function updateAgentPanel(execution) {
+	const routeEl = document.getElementById('execRoute');
+	const durEl = document.getElementById('execDuration');
+	const stepsEl = document.getElementById('execSteps');
+	const rawEl = document.getElementById('execRaw');
+
+	if (!execution) {
+		routeEl.textContent = 'idle';
+		durEl.textContent = '';
 		return;
 	}
 
-	if(!r.ok){
-		let txt = await r.text();
-		try{ txt = JSON.parse(txt).error || txt }catch(e){}
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> ${txt}</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	routeEl.textContent = execution.route || 'unknown';
+	durEl.textContent = execution.duration_ms != null ? `${execution.duration_ms} ms` : '';
+
+	stepsEl.innerHTML = '';
+	(execution.steps || []).forEach((step) => {
+		const li = document.createElement('li');
+		li.className = `exec-step ${step.status || 'completed'}`;
+		li.innerHTML = `<span class="step-icon">●</span><span class="step-body"><strong>${step.name}</strong><br/>${step.detail || ''}</span>`;
+		stepsEl.appendChild(li);
+	});
+
+	const raw = execution.raw_result != null ? execution.raw_result : execution;
+	rawEl.textContent = typeof raw === 'string' ? raw : JSON.stringify(raw, null, 2);
+}
+
+function appendChat(html, cls) {
+	const chat = document.getElementById('chat');
+	const div = document.createElement('div');
+	div.className = `msg ${cls || 'bot'}`;
+	div.innerHTML = html;
+	chat.appendChild(div);
+	chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMsg() {
+	const inp = document.getElementById('msg');
+	const text = inp.value.trim();
+	if (!text) return;
+
+	appendChat(`<b>You:</b> ${escapeHtml(text)}`, 'user');
+	inp.value = '';
+
+	updateAgentPanel({
+		route: '…',
+		steps: [{ name: 'Router', status: 'running', detail: 'Classifying intent…' }],
+	});
+
+	let r;
+	try {
+		r = await fetch('/chat', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ message: text }),
+		});
+	} catch (err) {
+		appendChat(`<b>Error:</b> Network error: ${escapeHtml(err.message)}`, 'bot');
 		return;
 	}
 
 	let data;
-	try{
+	try {
 		data = await r.json();
-	}catch(err){
-		const txt = await r.text().catch(()=>'');
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> Invalid JSON response: ${txt}</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	} catch (err) {
+		appendChat(`<b>Error:</b> Invalid JSON response`, 'bot');
 		return;
 	}
 
-	const route = data.route || 'unknown';
+	if (!r.ok) {
+		appendChat(`<b>Error:</b> ${escapeHtml(data.error || 'Request failed')}`, 'bot');
+		return;
+	}
+
+	updateAgentPanel(data.execution);
+	if (data.health_score != null) updateRepoHealth(data);
+	if (data.ats_score != null) updateAtsScore(data);
+
 	const result = data.result || data;
-	const body = (result && result.final) ? result.final : JSON.stringify(result, null, 2);
-	chat.innerHTML += `<div class="msg bot"><b>Agent (${route}):</b>\n${body}</div>`;
-	chat.scrollTop = chat.scrollHeight;
+	const body = result.final ? result.final : JSON.stringify(result, null, 2);
+	appendChat(`<b>Agent (${data.route}):</b>\n${escapeHtml(body)}`, 'bot');
 
-	const textToSpeak = (result && typeof result.final === 'string') ? result.final : (result && typeof result.answer === 'string' ? result.answer : null);
-	if(textToSpeak){
-		speakText(textToSpeak);
-	}
+	if (result.final) speakText(result.final);
 }
 
-function speakText(text){
-	if(!window.speechSynthesis || !text) return;
+function escapeHtml(s) {
+	return String(s)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;');
+}
+
+function speakText(text) {
+	if (!window.speechSynthesis || !text) return;
 	window.speechSynthesis.cancel();
-	const utterance = new SpeechSynthesisUtterance(text);
-	utterance.lang = 'en-US';
-	window.speechSynthesis.speak(utterance);
+	const u = new SpeechSynthesisUtterance(text.slice(0, 2000));
+	u.lang = 'en-US';
+	window.speechSynthesis.speak(u);
 }
 
-function startVoice(){
-	const chat = document.getElementById('chat');
+function startVoice() {
 	const input = document.getElementById('msg');
-	const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-	if(!SpeechRecognition){
-		chat.innerHTML += `<div class="msg bot"><b>Voice:</b> Speech recognition is not supported by this browser.</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+	if (!SR) {
+		appendChat('<b>Voice:</b> Not supported in this browser.', 'bot');
 		return;
 	}
-
-	const recognition = new SpeechRecognition();
+	const recognition = new SR();
 	recognition.lang = 'en-US';
-	recognition.interimResults = false;
-	recognition.maxAlternatives = 1;
 	recognition.start();
-
-	chat.innerHTML += `<div class="msg bot"><b>Voice:</b> Listening... please speak.</div>`;
-	chat.scrollTop = chat.scrollHeight;
-
-	recognition.onresult = async (event) => {
-		const transcript = event.results[0][0].transcript;
-		input.value = transcript;
-		chat.innerHTML += `<div class="msg user"><b>You (voice):</b> ${transcript}</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	appendChat('<b>Voice:</b> Listening…', 'bot');
+	recognition.onresult = async (e) => {
+		input.value = e.results[0][0].transcript;
+		appendChat(`<b>You (voice):</b> ${escapeHtml(input.value)}`, 'user');
 		await sendMsg();
 	};
-
-	recognition.onerror = (event) => {
-		chat.innerHTML += `<div class="msg bot"><b>Voice error:</b> ${event.error || 'Recognition failed.'}</div>`;
-		chat.scrollTop = chat.scrollHeight;
-	};
-
-	recognition.onend = () => {
-		chat.scrollTop = chat.scrollHeight;
-	};
+	recognition.onerror = (e) => appendChat(`<b>Voice error:</b> ${e.error}`, 'bot');
 }
 
-async function readFileAsText(file){
+async function readFileAsText(file) {
 	const name = (file.name || '').toLowerCase();
-	if(name.endsWith('.txt') || name.endsWith('.csv')){
-		return await file.text();
-	}
+	if (name.endsWith('.txt') || name.endsWith('.csv')) return await file.text();
 	const form = new FormData();
 	form.append('file', file);
 	const r = await fetch('/extract-text', { method: 'POST', body: form });
 	const data = await r.json();
-	if(!r.ok){
-		throw new Error(data.error || 'Could not read file');
-	}
+	if (!r.ok) throw new Error(data.error || 'Could not read file');
 	return data.text || '';
 }
 
-async function analyzeGithubRepo(){
-	const chat = document.getElementById('chat');
-	const repoInput = document.getElementById('githubRepo');
-	const repo = (repoInput && repoInput.value) ? repoInput.value.trim() : '';
+async function analyzeGithubRepo(clone) {
+	const repo = (document.getElementById('githubRepo').value || '').trim();
+	if (clone && !repo) {
+		appendChat('<b>GitHub:</b> Enter a repository URL to clone.', 'bot');
+		return;
+	}
 
-	chat.innerHTML += `<div class="msg user"><b>You:</b> Analyze GitHub repo${repo ? ': ' + repo : ' (local)'}</div>`;
+	appendChat(
+		`<b>You:</b> ${clone ? 'Clone & analyze' : 'Analyze'} ${repo || 'local workspace'}`,
+		'user',
+	);
+	updateAgentPanel({
+		route: 'github',
+		steps: [
+			{ name: 'GitHub Agent', status: 'running', detail: clone ? 'Cloning…' : 'Fetching metadata…' },
+		],
+	});
 
 	let r;
-	try{
+	try {
 		r = await fetch('/github/analyze', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ repo, local_path: '' })
+			body: JSON.stringify({ repo, local_path: '', clone: !!clone }),
 		});
-	} catch(err){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> Network error: ${err.message}</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	} catch (err) {
+		appendChat(`<b>Error:</b> ${escapeHtml(err.message)}`, 'bot');
 		return;
 	}
 
-	let data;
-	try{
-		data = await r.json();
-	} catch(err){
-		const txt = await r.text().catch(() => '');
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> Invalid response: ${txt}</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	const data = await r.json();
+	if (!r.ok) {
+		appendChat(`<b>Error:</b> ${escapeHtml(data.error || 'Failed')}`, 'bot');
 		return;
 	}
 
-	if(!r.ok){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> ${data.error || JSON.stringify(data)}</div>`;
-		chat.scrollTop = chat.scrollHeight;
-		return;
-	}
+	updateRepoHealth(data);
+	const inner = data.result || {};
+	updateAgentPanel({
+		route: 'github',
+		duration_ms: null,
+		steps: [
+			{ name: 'Router', status: 'completed', detail: 'github' },
+			{
+				name: clone ? 'Git clone' : 'Repository scan',
+				status: 'completed',
+				detail: clone ? (data.clone && data.clone.path) || 'cloned' : 'analysis complete',
+			},
+			{
+				name: 'Health scoring',
+				status: 'completed',
+				detail: `Score ${data.health_score}/100 (${data.health_grade})`,
+			},
+			{ name: 'LLM report', status: 'completed', detail: 'Analysis + README draft' },
+		],
+		raw_result: inner,
+	});
 
 	const body = data.final || JSON.stringify(data, null, 2);
-	chat.innerHTML += `<div class="msg bot"><b>GitHub Analyzer (${data.route || 'github'}):</b>\n${body}</div>`;
-	chat.scrollTop = chat.scrollHeight;
-	if(body) speakText(body.slice(0, 2000));
+	appendChat(`<b>GitHub Analyzer:</b>\n${escapeHtml(body)}`, 'bot');
+	if (body) speakText(body.slice(0, 1500));
 }
 
-async function compareResumeJob(){
-	const chat = document.getElementById('chat');
+async function compareResumeJob() {
 	const resumeEl = document.getElementById('resumeText');
 	const jobEl = document.getElementById('jobText');
-	const resumeFile = document.getElementById('resumeFile');
-	const jobFile = document.getElementById('jobFile');
-
 	let resume = resumeEl.value.trim();
 	let job = jobEl.value.trim();
 
-	try{
-		if(!resume && resumeFile.files.length){
-			resume = await readFileAsText(resumeFile.files[0]);
+	try {
+		const rf = document.getElementById('resumeFile');
+		const jf = document.getElementById('jobFile');
+		if (!resume && rf.files.length) {
+			resume = await readFileAsText(rf.files[0]);
 			resumeEl.value = resume;
 		}
-		if(!job && jobFile.files.length){
-			job = await readFileAsText(jobFile.files[0]);
+		if (!job && jf.files.length) {
+			job = await readFileAsText(jf.files[0]);
 			jobEl.value = job;
 		}
-	} catch(err){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> ${err.message}</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	} catch (err) {
+		appendChat(`<b>Error:</b> ${escapeHtml(err.message)}`, 'bot');
 		return;
 	}
 
-	if(!resume || !job){
-		chat.innerHTML += `<div class="msg bot"><b>Resume vs Job:</b> Please provide both a resume and a job description.</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	if (!resume || !job) {
+		appendChat('<b>Resume:</b> Provide both resume and job description.', 'bot');
 		return;
 	}
 
-	chat.innerHTML += `<div class="msg user"><b>You:</b> Compare resume with job description</div>`;
+	appendChat('<b>You:</b> Compare resume with job (ATS scoring)', 'user');
+	updateAgentPanel({
+		route: 'resume',
+		steps: [{ name: 'Resume Agent', status: 'running', detail: 'Computing ATS score…' }],
+	});
 
-	let r;
-	try{
-		r = await fetch('/resume/compare', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ resume, job_description: job })
-		});
-	} catch(err){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> Network error: ${err.message}</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	const r = await fetch('/resume/compare', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ resume, job_description: job }),
+	});
+	const data = await r.json();
+	if (!r.ok) {
+		appendChat(`<b>Error:</b> ${escapeHtml(data.error || 'Failed')}`, 'bot');
 		return;
 	}
 
-	let data;
-	try{
-		data = await r.json();
-	} catch(err){
-		const txt = await r.text().catch(() => '');
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> Invalid response: ${txt}</div>`;
-		chat.scrollTop = chat.scrollHeight;
-		return;
-	}
+	updateAtsScore(data);
+	updateAgentPanel({
+		route: 'resume',
+		steps: [
+			{ name: 'Router', status: 'completed', detail: 'resume' },
+			{ name: 'ATS scoring', status: 'completed', detail: `ATS ${data.ats_score}/100` },
+			{ name: 'Keyword match', status: 'completed', detail: `${data.match_percent}% overlap` },
+			{ name: 'LLM analysis', status: 'completed', detail: 'Fit report generated' },
+		],
+		raw_result: data.result,
+	});
 
-	if(!r.ok){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> ${data.error || JSON.stringify(data)}</div>`;
-		chat.scrollTop = chat.scrollHeight;
-		return;
-	}
-
-	const body = data.final || JSON.stringify(data, null, 2);
-	chat.innerHTML += `<div class="msg bot"><b>Resume Agent (${data.route || 'resume'}):</b>\n${body}</div>`;
-	chat.scrollTop = chat.scrollHeight;
-	if(body) speakText(body);
+	appendChat(`<b>Resume Agent:</b>\n${escapeHtml(data.final || '')}`, 'bot');
+	if (data.final) speakText(data.final);
 }
 
-async function uploadFile(){
+async function uploadFile() {
 	const fileInput = document.getElementById('file');
-	const chat = document.getElementById('chat');
-	if(!fileInput.files.length){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> No file selected for upload.</div>`;
-		chat.scrollTop = chat.scrollHeight;
+	if (!fileInput.files.length) {
+		appendChat('<b>Error:</b> No file selected.', 'bot');
 		return;
 	}
-
 	const file = fileInput.files[0];
 	const form = new FormData();
 	form.append('file', file);
-
-	chat.innerHTML += `<div class="msg user"><b>You:</b> Uploading ${file.name}</div>`;
-
-	let r;
-	try{
-		r = await fetch('/upload', {
-			method: 'POST',
-			body: form
-		});
-	} catch(err){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> Network error: ${err.message}</div>`;
-		chat.scrollTop = chat.scrollHeight;
-		return;
-	}
-
-	let data;
-	try{
-		data = await r.json();
-	}catch(err){
-		const txt = await r.text().catch(()=>'');
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> Invalid upload response: ${txt}</div>`;
-		chat.scrollTop = chat.scrollHeight;
-		return;
-	}
-
-	if(!r.ok){
-		chat.innerHTML += `<div class="msg bot"><b>Error:</b> ${data.error || JSON.stringify(data)}</div>`;
-	} else {
-		chat.innerHTML += `<div class="msg bot"><b>Upload:</b> ${data.message} (${data.file})</div>`;
-	}
-	chat.scrollTop = chat.scrollHeight;
+	appendChat(`<b>You:</b> Uploading ${escapeHtml(file.name)} to RAG`, 'user');
+	const r = await fetch('/upload', { method: 'POST', body: form });
+	const data = await r.json();
+	appendChat(
+		r.ok ? `<b>Upload:</b> ${escapeHtml(data.message)}` : `<b>Error:</b> ${escapeHtml(data.error)}`,
+		'bot',
+	);
 }

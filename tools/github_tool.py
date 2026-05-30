@@ -1,7 +1,13 @@
+import base64
 import re
+import shutil
+import subprocess
 from pathlib import Path
 import requests
 from config import BASE_DIR, GITHUB_TOKEN, WORKSPACE_DIR
+from utils.scores import compute_repo_health_score
+
+CLONE_ROOT = WORKSPACE_DIR / "repos"
 
 IGNORE_DIRS = {
     ".git", ".venv", "venv", "node_modules", "__pycache__",
@@ -162,7 +168,13 @@ class GitHubTool:
             fixes.append("Add .gitignore for your stack (Python, Node, IDE artifacts).")
 
         if not checks.get("has_dependency_file"):
-            fixes.append("Add requirements.txt, pyproject.toml, or package.json listing dependencies.")
+            if checks.get("has_notebook") and checks.get("has_readme"):
+                fixes.append(
+                    "Add requirements.txt (e.g. numpy, pandas, scikit-learn) — "
+                    "install steps in README are not enough for reproducible runs."
+                )
+            else:
+                fixes.append("Add requirements.txt, pyproject.toml, or package.json listing dependencies.")
 
         if not checks.get("has_tests"):
             fixes.append("Add a tests/ directory or test_*.py files with pytest/unittest coverage.")
@@ -234,7 +246,23 @@ class GitHubTool:
             **walk,
         }
         facts["suggested_fixes"] = self._rule_based_fixes(facts)
+        facts["health"] = compute_repo_health_score(facts)
         return facts
+
+    def _fetch_remote_readme_lines(self, owner: str, repo: str) -> int:
+        try:
+            r = requests.get(
+                f"https://api.github.com/repos/{owner}/{repo}/readme",
+                headers=self._headers(),
+                timeout=15,
+            )
+            if r.status_code != 200:
+                return 0
+            raw = r.json().get("content", "")
+            text = base64.b64decode(raw).decode("utf-8", errors="ignore")
+            return len(text.splitlines())
+        except Exception:
+            return 0
 
     def analyze_remote_repo(self, owner: str, repo: str) -> dict:
         remote = self.fetch_remote_repo(owner, repo)
@@ -242,17 +270,24 @@ class GitHubTool:
             return remote
 
         names = {i["name"] for i in remote.get("root_items", []) if i.get("name")}
+        has_readme = "README.md" in names or "readme.md" in names
+        readme_lines = self._fetch_remote_readme_lines(owner, repo) if has_readme else 0
+        has_notebook = any(n.endswith(".ipynb") for n in names)
         checks = {
-            "has_readme": "README.md" in names or "readme.md" in names,
+            "has_readme": has_readme,
+            "readme_lines": readme_lines,
             "has_license": bool(remote.get("license")) or "LICENSE" in names,
             "has_gitignore": ".gitignore" in names,
             "has_dependency_file": bool(
-                names & {"requirements.txt", "pyproject.toml", "package.json", "go.mod"}
+                names & {"requirements.txt", "pyproject.toml", "package.json", "go.mod", "environment.yml"}
             ),
-            "has_tests": "tests" in names or "test" in names,
+            "has_tests": bool(names & {"tests", "test"}) or any(
+                n.startswith("test_") and n.endswith(".py") for n in names
+            ),
             "has_ci": ".github" in names,
             "has_env_example": ".env.example" in names,
             "env_committed": ".env" in names,
+            "has_notebook": has_notebook,
         }
 
         facts = {
@@ -262,6 +297,56 @@ class GitHubTool:
             "top_level": [i["name"] for i in remote.get("root_items", [])],
         }
         facts["suggested_fixes"] = self._rule_based_fixes(facts)
+        facts["health"] = compute_repo_health_score(facts)
+        return facts
+
+    def clone_repo(self, repo_ref: str) -> dict:
+        parsed = self.parse_repo_ref(repo_ref)
+        if not parsed:
+            return {"error": "Invalid repository URL or owner/repo."}
+
+        owner, repo = parsed.split("/", 1)
+        CLONE_ROOT.mkdir(parents=True, exist_ok=True)
+        dest = CLONE_ROOT / f"{owner}_{repo}"
+        url = f"https://github.com/{owner}/{repo}.git"
+
+        if dest.exists():
+            try:
+                shutil.rmtree(dest)
+            except OSError as e:
+                return {"error": f"Could not remove existing clone: {e}"}
+
+        try:
+            proc = subprocess.run(
+                ["git", "clone", "--depth", "1", url, str(dest)],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+        except FileNotFoundError:
+            return {"error": "git is not installed. Install Git to clone repositories."}
+        except subprocess.TimeoutExpired:
+            return {"error": "Git clone timed out."}
+
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or "clone failed").strip()
+            return {"error": f"Git clone failed: {err}"}
+
+        return {
+            "cloned": True,
+            "full_name": f"{owner}/{repo}",
+            "path": str(dest),
+            "url": f"https://github.com/{owner}/{repo}",
+        }
+
+    def clone_and_analyze(self, repo_ref: str) -> dict:
+        clone = self.clone_repo(repo_ref)
+        if clone.get("error"):
+            return clone
+        facts = self.analyze_local_repo(clone["path"])
+        if facts.get("error"):
+            return facts
+        facts["clone"] = clone
         return facts
 
     def analyze(self, repo_ref: str | None = None, local_path: str | None = None) -> dict:
