@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+jinja2
+python-dotenv
+requests
+pydantic
+pytest
+PyPDF2

@@ -1,0 +1,5 @@
+Common Python bugs:
+- ValueError from split: check input format.
+- IndexError: check empty arrays and boundaries.
+- TLE: improve complexity.
+- Wrong output: test edge cases.

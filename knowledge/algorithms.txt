@@ -1,0 +1,6 @@
+Binary Search: Use when search space is sorted or answer is monotonic. Complexity O(log n).
+BFS: Use shortest path in unweighted graph. Queue. O(V+E).
+Dijkstra: Use shortest path with non-negative weights. Priority queue. O(E log V).
+DP: Use when overlapping subproblems and optimal substructure exist.
+Sliding Window: Use for contiguous subarray/string problems.
+Two Pointers: Use for sorted arrays or pair conditions.

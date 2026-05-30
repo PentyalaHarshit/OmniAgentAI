@@ -1,0 +1,5 @@
+Python input template:
+import sys
+input=sys.stdin.readline
+
+Binary search template and BFS template can be added here.
