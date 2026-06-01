@@ -6,7 +6,7 @@ def is_llm_unavailable(response: str) -> bool:
     return isinstance(response, str) and response.startswith("[LLM unavailable")
 
 
-def ask_llm(prompt: str, system: str = "", timeout: int = 10) -> str:
+def ask_llm(prompt: str, system: str = "", timeout: int = 300) -> str:
 
     if system:
         full_prompt = f"""

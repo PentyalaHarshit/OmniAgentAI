@@ -1,6 +1,6 @@
 # Get user input as text and convert directly to integers
-num1 = int(input("Enter first number: "))
-num2 = int(input("Enter second number: "))
+num1 = 2
+num2 = 3
 
 # Calculate the sum using the + operator
 result = num1 + num2

@@ -1,6 +1,113 @@
-Binary Search: Use when search space is sorted or answer is monotonic. Complexity O(log n).
-BFS: Use shortest path in unweighted graph. Queue. O(V+E).
-Dijkstra: Use shortest path with non-negative weights. Priority queue. O(E log V).
-DP: Use when overlapping subproblems and optimal substructure exist.
-Sliding Window: Use for contiguous subarray/string problems.
-Two Pointers: Use for sorted arrays or pair conditions.
+Union Find / DSU: Use for connectivity, components, cycle detection, Kruskal MST. Complexity nearly O(1) amortized with path compression.
+
+Topological Sort: Use for DAG ordering, prerequisites, task scheduling, course schedule. Complexity O(V+E).
+
+Kahn's Algorithm: BFS-based topological sort using indegree. Use to detect cycles in directed graphs. Complexity O(V+E).
+
+Bellman-Ford: Use shortest path with negative edges. Can detect negative cycles. Complexity O(VE).
+
+Floyd-Warshall: Use all-pairs shortest path for small graphs. Complexity O(V^3).
+
+Kruskal MST: Use to find minimum spanning tree by sorting edges and DSU. Complexity O(E log E).
+
+Prim MST: Use to find minimum spanning tree using priority queue. Complexity O(E log V).
+
+Trie: Use for prefix search, autocomplete, dictionary words, XOR problems. Complexity O(length of word).
+
+Segment Tree: Use for range queries and point/range updates. Complexity O(log n) per query/update.
+
+Fenwick Tree / BIT: Use for prefix sums, frequency counts, inversion count. Complexity O(log n).
+
+Monotonic Stack: Use for next greater/smaller element, histogram, stock span. Complexity O(n).
+
+Monotonic Queue: Use for sliding window maximum/minimum. Complexity O(n).
+
+Heap / Priority Queue: Use when repeatedly needing min/max element, scheduling, Dijkstra, top-k. Complexity O(log n) per push/pop.
+
+Backtracking: Use for permutations, combinations, Sudoku, N-Queens, subset generation. Complexity exponential.
+
+Bitmasking: Use for subset representation, DP over subsets, permissions, state compression. Complexity often O(n*2^n).
+
+Bitmask DP: Use for traveling salesman, assignment problems, subset optimization. Complexity O(n^2 * 2^n).
+
+Tree DP: Use for optimization on trees, independent set, diameter variants. Complexity usually O(n).
+
+Digit DP: Use for counting numbers with constraints over digit positions. Complexity O(digits * states).
+
+Interval DP: Use for problems on ranges like matrix chain multiplication, burst balloons, palindrome partitioning. Complexity usually O(n^3).
+
+LCS DP: Use for longest common subsequence between two strings. Complexity O(nm).
+
+LIS: Use for longest increasing subsequence. Complexity O(n log n) optimized.
+
+Kadane's Algorithm: Use for maximum subarray sum. Complexity O(n).
+
+Prefix Sum: Use for fast range sum queries. Complexity O(1) query after O(n) preprocessing.
+
+Difference Array: Use for efficient range updates. Complexity O(n+q).
+
+Rolling Hash: Use for fast substring comparison and pattern matching. Complexity O(n).
+
+KMP: Use for exact string pattern matching. Complexity O(n+m).
+
+Z Algorithm: Use for pattern matching and prefix matches. Complexity O(n).
+
+Suffix Array: Use for advanced substring search, lexicographic substring problems. Complexity O(n log n).
+
+LCA Binary Lifting: Use for lowest common ancestor queries in trees. Preprocess O(n log n), query O(log n).
+
+Euler Tour: Use to flatten trees for subtree queries. Complexity O(n).
+
+Heavy-Light Decomposition: Use for path queries on trees with segment tree. Complexity O(log^2 n).
+
+Tarjan SCC: Use to find strongly connected components in directed graphs. Complexity O(V+E).
+
+Bridges and Articulation Points: Use to find critical edges/nodes in undirected graphs. Complexity O(V+E).
+
+Bipartite Check: Use BFS/DFS coloring to test if graph is bipartite. Complexity O(V+E).
+
+Hopcroft-Karp: Use maximum bipartite matching. Complexity O(E * sqrt(V)).
+
+Max Flow / Dinic: Use for flow networks, matching, min-cut. Complexity often O(EV^2), faster in practice.
+
+Min-Cost Max-Flow: Use when flow has costs and capacity constraints. Complexity depends on implementation.
+
+A* Search: Use shortest path with heuristic, robotics, games, route planning. Complexity depends on heuristic quality.
+
+Minimax: Use for game AI like chess/tic-tac-toe. Complexity O(b^d).
+
+Alpha-Beta Pruning: Optimization of minimax by pruning bad branches. Complexity best case O(b^(d/2)).
+
+Monte Carlo Tree Search: Use for decision making in games/planning by simulation. Complexity depends on simulations.
+
+Meet in the Middle: Use when brute force 2^n is too large but n around 30-40. Complexity O(2^(n/2)).
+
+Sparse Table: Use static range minimum/maximum/gcd queries. Preprocess O(n log n), query O(1).
+
+Mo's Algorithm: Use offline range queries with add/remove operations. Complexity O((n+q) sqrt n).
+
+Disjoint Sparse Table: Use static range queries for associative operations. Preprocess O(n log n), query O(1).
+
+Coordinate Compression: Use when values are large but relative order matters. Complexity O(n log n).
+
+Sweep Line: Use for interval overlap, events, geometry, scheduling. Complexity O(n log n).
+
+Line Sweep + Heap: Use for meeting rooms, active intervals, skyline problem. Complexity O(n log n).
+
+Binary Search on Answer: Use when answer is monotonic yes/no. Complexity O(log answer * check cost).
+
+Ternary Search: Use for unimodal functions. Complexity O(log range).
+
+Fast Exponentiation: Use for power/modular exponentiation. Complexity O(log n).
+
+Modular Inverse: Use in modular arithmetic and combinatorics. Complexity O(log mod) with Fermat if prime.
+
+Sieve of Eratosthenes: Use for prime generation. Complexity O(n log log n).
+
+GCD / Euclidean Algorithm: Use for divisibility and number theory. Complexity O(log min(a,b)).
+
+Chinese Remainder Theorem: Use for solving modular congruence systems. Complexity depends on implementation.
+
+Convex Hull: Use in computational geometry to find outer boundary points. Complexity O(n log n).
+
+Line Intersection / Orientation: Use in geometry problems. Complexity O(1) per check.

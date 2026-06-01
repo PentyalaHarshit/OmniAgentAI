@@ -1,0 +1,119 @@
+{
+  "sources": [
+    {
+      "id": "file_algorithms",
+      "type": "file",
+      "title": "algorithms.txt",
+      "added_at": "2026-05-30T17:13:42.485198+00:00",
+      "chunk_count": 1,
+      "char_count": 419
+    },
+    {
+      "id": "file_coding_templates",
+      "type": "file",
+      "title": "coding_templates.txt",
+      "added_at": "2026-05-30T17:13:42.485198+00:00",
+      "chunk_count": 1,
+      "char_count": 118
+    },
+    {
+      "id": "file_debugging_notes",
+      "type": "file",
+      "title": "debugging_notes.txt",
+      "added_at": "2026-05-30T17:13:42.487217+00:00",
+      "chunk_count": 1,
+      "char_count": 173
+    },
+    {
+      "id": "web_https_cursor.com_download",
+      "type": "web",
+      "title": "cursor.com/download",
+      "added_at": "2026-06-01T15:16:02.184202+00:00",
+      "chunk_count": 7,
+      "char_count": 6800,
+      "url": "https://cursor.com/download"
+    }
+  ],
+  "chunks": [
+    {
+      "id": "file_algorithms_0_90c141",
+      "source_id": "file_algorithms",
+      "source_type": "file",
+      "source_title": "algorithms.txt",
+      "chunk_index": 0,
+      "text": "Binary Search: Use when search space is sorted or answer is monotonic. Complexity O(log n).\nBFS: Use shortest path in unweighted graph. Queue. O(V+E).\nDijkstra: Use shortest path with non-negative weights. Priority queue. O(E log V).\nDP: Use when overlapping subproblems and optimal substructure exist.\nSliding Window: Use for contiguous subarray/string problems.\nTwo Pointers: Use for sorted arrays or pair conditions."
+    },
+    {
+      "id": "file_coding_templates_0_65fd8e",
+      "source_id": "file_coding_templates",
+      "source_type": "file",
+      "source_title": "coding_templates.txt",
+      "chunk_index": 0,
+      "text": "Python input template:\nimport sys\ninput=sys.stdin.readline\n\nBinary search template and BFS template can be added here."
+    },
+    {
+      "id": "file_debugging_notes_0_327836",
+      "source_id": "file_debugging_notes",
+      "source_type": "file",
+      "source_title": "debugging_notes.txt",
+      "chunk_index": 0,
+      "text": "Common Python bugs:\n- ValueError from split: check input format.\n- IndexError: check empty arrays and boundaries.\n- TLE: improve complexity.\n- Wrong output: test edge cases."
+    },
+    {
+      "id": "web_https_cursor.com_download_0_122f26",
+      "source_id": "web_https_cursor.com_download",
+      "source_type": "web",
+      "source_title": "cursor.com/download",
+      "chunk_index": 0,
+      "text": "Cursor · Download \nSkip to content Cursor \nProduct ↓ Agents \nCloud \nCLI \nReview \nTab \nMarketplace ↗ \n\nEnterprise \nPricing \nResources ↓ Changelog \nBlog \nDocs \nCommunity \nHelp ↗ \nWorkshops \nForum ↗ \nCareers \n\nProduct → \nEnterprise \n\nPricing \n\nResources → \n\nSign in Contact Contact sales Download \n\nDownload Cursor \nAvailable for macOS, Windows, and Linux. \n\nDownload for macOS ⤓ \n\nTry mobile agent → \n\nThe Cursor desktop app is available for macOS, Windows, and Linux. \n3.6 Latest \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.5 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.4 \n↓ ↑ \nApple macOS"
+    },
+    {
+      "id": "web_https_cursor.com_download_1_c98896",
+      "source_id": "web_https_cursor.com_download",
+      "source_type": "web",
+      "source_title": "cursor.com/download",
+      "chunk_index": 1,
+      "text": "4) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.4 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.3 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.2 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux"
+    },
+    {
+      "id": "web_https_cursor.com_download_2_929b32",
+      "source_id": "web_https_cursor.com_download",
+      "source_type": "web",
+      "source_title": "cursor.com/download",
+      "chunk_index": 2,
+      "text": "otes → \n\n3.2 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.1 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.0 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\nProduct \nAgents \nTeams \nEnterprise \nPricing \nCode Review \nTab \nCLI \nCloud Agents \nMarketplace ↗"
+    },
+    {
+      "id": "web_https_cursor.com_download_3_cc5df5",
+      "source_id": "web_https_cursor.com_download",
+      "source_type": "web",
+      "source_title": "cursor.com/download",
+      "chunk_index": 3,
+      "text": "(ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\nProduct \nAgents \nTeams \nEnterprise \nPricing \nCode Review \nTab \nCLI \nCloud Agents \nMarketplace ↗ \n\nResources \nDownload \nChangelog \nDocs \nLearn ↗ \nForum ↗ \nHelp ↗ \nWorkshops \nStatus ↗ \n\nCompany \nCareers \nBlog \nCommunity \nStudents \nBrand \nFuture \nAnysphere ↗ \n\nLegal \nTerms of Service \nPrivacy Policy \nData Use \nSecurity \n\nConnect \nX ↗ \nLinkedIn ↗ \nYouTube ↗ \n\n© 2026 Anysphere, Inc. 🛡 SOC 2 Certified \n🌐 English ↓ English ✓ \n简体中文 \n日本語 \n繁體中文 \nEspañol \nFrançais \nPortuguês \n한국어 \nDeutsch \nहिन्दी \n\nSkip to content Cursor \nProduct ↓ Agents \nCloud \nCLI \nReview \nTab \nMarketplace ↗ \n\nEnterprise \nPricing \nResources ↓ Changelog \nBlog \nDocs \nCommunity \nHelp ↗ \nWorkshops \nForum ↗ \nCareers \n\nProduct → \nEnterprise \n\nPricing \n\nResources → \n\nSign in Contact Contact sales Download \n\nDownload Cursor \nAvailable for macOS, Windows, and Linux. \n\nDownload for macOS ⤓ \n\nTry mobile agent → \n\nThe Cursor desktop app is available for macOS, Windows, and Linux. \n3.6 Latest \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows"
+    },
+    {
+      "id": "web_https_cursor.com_download_4_a31b45",
+      "source_id": "web_https_cursor.com_download",
+      "source_type": "web",
+      "source_title": "cursor.com/download",
+      "chunk_index": 4,
+      "text": "Download for macOS ⤓ \n\nTry mobile agent → \n\nThe Cursor desktop app is available for macOS, Windows, and Linux. \n3.6 Latest \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.5 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.4 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.3 \n↓ ↑ \nApple macOS"
+    },
+    {
+      "id": "web_https_cursor.com_download_5_9f4056",
+      "source_id": "web_https_cursor.com_download",
+      "source_type": "web",
+      "source_title": "cursor.com/download",
+      "chunk_index": 5,
+      "text": "4) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.3 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.2 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.1 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux"
+    },
+    {
+      "id": "web_https_cursor.com_download_6_78e048",
+      "source_id": "web_https_cursor.com_download",
+      "source_type": "web",
+      "source_title": "cursor.com/download",
+      "chunk_index": 6,
+      "text": "otes → \n\n3.1 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\n3.0 \n↓ ↑ \nApple macOS \n\nMac (ARM64) ⤓ \nMac (x64) ⤓ \nMac Universal ⤓ \n\nWindows \n\nWindows (x64) (System) ⤓ \nWindows (x64) (User) ⤓ \nWindows (ARM64) (System) ⤓ \nWindows (ARM64) (User) ⤓ \n\nLinux \n\nLinux .deb (ARM64) ⤓ \nLinux .deb (x64) ⤓ \nLinux RPM (ARM64) ⤓ \nLinux RPM (x64) ⤓ \nLinux AppImage (ARM64) ⤓ \nLinux AppImage (x64) ⤓ \n\nView release notes → \n\nProduct \nAgents \nTeams \nEnterprise \nPricing \nCode Review \nTab \nCLI \nCloud Agents \nMarketplace ↗ \n\nResources \nDownload \nChangelog \nDocs \nLearn ↗ \nForum ↗ \nHelp ↗ \nWorkshops \nStatus ↗ \n\nCompany \nCareers \nBlog \nCommunity \nStudents \nBrand \nFuture \nAnysphere ↗ \n\nLegal \nTerms of Service \nPrivacy Policy \nData Use \nSecurity \n\nConnect \nX ↗ \nLinkedIn ↗ \nYouTube ↗ \n\n© 2026 Anysphere, Inc. 🛡 SOC 2 Certified \n🌐 English ↓ English ✓ \n简体中文 \n日本語 \n繁體中文 \nEspañol \nFrançais \nPortuguês \n한국어 \nDeutsch \nहिन्दी"
+    }
+  ]
+}

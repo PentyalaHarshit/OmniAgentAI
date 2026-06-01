@@ -1,13 +1,10 @@
-from fastapi import FastAPI, Request, UploadFile, File, Form
+from fastapi import FastAPI, Request, UploadFile, File
+from typing import List
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from pydantic import BaseModel
-from io import BytesIO
 import time
-import zipfile
-import xml.etree.ElementTree as ET
-from config import KNOWLEDGE_DIR
 
 app = FastAPI(title="OmniAgentAI")
 app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
@@ -41,90 +38,87 @@ class GitHubAnalyzeRequest(BaseModel):
     clone: bool = False
 
 
-def _build_execution(route: str, result: dict, duration_ms: int) -> dict:
+class RAGWebRequest(BaseModel):
+    urls: str
+
+
+class RAGGitHubRequest(BaseModel):
+    repo: str
+    clone: bool = True
+
+
+class AgentQueryRequest(BaseModel):
+    query: str = ""
+
+
+class GraphQueryRequest(BaseModel):
+    term: str
+
+
+class ProjectBuildRequest(BaseModel):
+    spec: str = ""
+    template: str = ""
+
+
+def _rag_engine():
+    if react_loop is not None and hasattr(react_loop, "rag"):
+        return react_loop.rag.rag
+    from rag.rag_engine import RAGEngine
+
+    return RAGEngine()
+
+
+def _build_execution(route: str, result: dict, duration_ms: int, routing: dict | None = None) -> dict:
+    from agents.router_agent import ROUTE_LABELS
+
     tot = result.get("tot_plan") or {}
     selected = tot.get("selected") or {}
-    steps = [
-        {"id": 1, "name": "Router", "status": "completed", "detail": f"Route → {route}"},
-        {
-            "id": 2,
-            "name": "Planner (Tree of Thoughts)",
-            "status": "completed",
-            "detail": selected.get("path", "llm") + ": " + (selected.get("reason") or ""),
-        },
-        {"id": 3, "name": f"Agent ({route})", "status": "completed", "detail": "Executed specialist agent"},
-        {"id": 4, "name": "Summarizer", "status": "completed", "detail": "Formatted final response"},
-    ]
+    agent_label = (routing or {}).get("agent_label") or ROUTE_LABELS.get(route, route)
+    router_method = (routing or {}).get("method", "keyword")
+
+    raw = result.get("raw_result") or {}
+    if route == "project_builder" and isinstance(raw, dict) and raw.get("pipeline"):
+        steps = [
+            {"id": 1, "name": "Router", "status": "completed", "detail": f"{route} ({router_method}) → {agent_label}"},
+        ]
+        for i, name in enumerate(raw.get("pipeline", []), start=2):
+            steps.append({"id": i, "name": name, "status": "completed", "detail": "Completed"})
+    else:
+        steps = [
+            {"id": 1, "name": "Router", "status": "completed", "detail": f"{route} ({router_method}) → {agent_label}"},
+            {
+                "id": 2,
+                "name": "Planner (Tree of Thoughts)",
+                "status": "completed",
+                "detail": selected.get("path", "llm") + ": " + (selected.get("reason") or ""),
+            },
+            {"id": 3, "name": agent_label, "status": "completed", "detail": "Executed specialist agent"},
+            {"id": 4, "name": "Summarizer", "status": "completed", "detail": "Formatted final response"},
+        ]
     return {
         "route": route,
+        "agent_label": agent_label,
+        "router_method": router_method,
         "steps": steps,
         "tot_plan": tot,
-        "raw_result": result.get("raw_result"),
+        "raw_result": raw,
         "final": result.get("final"),
         "duration_ms": duration_ms,
     }
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    with open("frontend/templates/index.html", "r") as f:
+    with open("frontend/templates/index.html", "r", encoding="utf-8") as f:
         return f.read()
 
-def _read_docx_text(content: bytes) -> str:
-    try:
-        with zipfile.ZipFile(BytesIO(content)) as archive:
-            with archive.open('word/document.xml') as doc_xml:
-                xml = doc_xml.read()
-        tree = ET.fromstring(xml)
-        paragraphs = []
-        for paragraph in tree.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p'):
-            texts = [node.text for node in paragraph.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t') if node.text]
-            if texts:
-                paragraphs.append(''.join(texts))
-        return '\n'.join(paragraphs)
-    except Exception:
-        return ''
-
-
-def _read_pdf_text(content: bytes) -> str:
-    try:
-        from PyPDF2 import PdfReader
-    except ImportError:
-        return ''
-    try:
-        reader = PdfReader(BytesIO(content))
-        text = []
-        for page in reader.pages:
-            page_text = page.extract_text()
-            if page_text:
-                text.append(page_text)
-        return '\n'.join(text)
-    except Exception:
-        return ''
-
-
-def _read_text_file(content: bytes, encoding: str = 'utf-8') -> str:
-    return content.decode(encoding, errors='ignore')
-
-
 async def _extract_upload_text(file: UploadFile) -> tuple[str, str]:
+    from rag.loaders import extract_file_bytes
+
     uploaded_name = Path(file.filename).name
-    ext = Path(uploaded_name).suffix.lower()
     content = await file.read()
-
-    if ext == '.txt':
-        text = _read_text_file(content)
-    elif ext == '.csv':
-        text = _read_text_file(content)
-    elif ext == '.docx':
-        text = _read_docx_text(content)
-    elif ext == '.pdf':
-        text = _read_pdf_text(content)
-    else:
-        raise ValueError("Unsupported file type. Upload PDF, DOCX, TXT, or CSV.")
-
+    text = extract_file_bytes(uploaded_name, content)
     if not text.strip():
         raise ValueError("Uploaded file could not be read or contained no text.")
-
     return uploaded_name, text
 
 
@@ -139,37 +133,91 @@ async def extract_text(file: UploadFile = File(...)):
         return JSONResponse({"error": f"Internal error: {e}"}, status_code=500)
 
 
-@app.post('/upload')
-async def upload_file(file: UploadFile = File(...)):
-    if router_agent is None or react_loop is None:
-        return JSONResponse({"error": "Server not fully initialized"}, status_code=500)
-
+@app.post("/rag/upload")
+async def rag_upload_files(files: List[UploadFile] = File(...)):
+    if not files:
+        return JSONResponse({"error": "No files selected"}, status_code=400)
     try:
-        uploaded_name, text = await _extract_upload_text(file)
+        engine = _rag_engine()
+        ingested = []
+        for file in files:
+            uploaded_name, text = await _extract_upload_text(file)
+            meta = engine.add_document(uploaded_name, text)
+            ingested.append(meta)
+        return {
+            "message": f"Indexed {len(ingested)} file(s) into RAG.",
+            "sources": ingested,
+            "stats": engine.stats(),
+        }
     except ValueError as e:
         return JSONResponse({"error": str(e)}, status_code=400)
+    except Exception as e:
+        return JSONResponse({"error": f"Internal error: {e}"}, status_code=500)
 
-    KNOWLEDGE_DIR.mkdir(parents=True, exist_ok=True)
-    save_name = Path(uploaded_name).stem + '.txt'
-    save_path = KNOWLEDGE_DIR / save_name
-    counter = 1
-    while save_path.exists():
-        save_path = KNOWLEDGE_DIR / f"{Path(uploaded_name).stem}_{counter}.txt"
-        counter += 1
 
-    save_path.write_text(text, encoding='utf-8', errors='ignore')
+@app.post("/rag/github")
+def rag_ingest_github(payload: RAGGitHubRequest):
+    repo = payload.repo.strip()
+    if not repo:
+        return JSONResponse({"error": "Repository URL or owner/repo required"}, status_code=400)
+    try:
+        engine = _rag_engine()
+        meta = engine.ingest_github(repo, clone=payload.clone)
+        return {
+            "message": f"Indexed GitHub repo {meta.get('title')}",
+            "source": meta,
+            "stats": engine.stats(),
+        }
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    except Exception as e:
+        return JSONResponse({"error": f"Internal error: {e}"}, status_code=500)
 
-    if hasattr(react_loop, 'rag') and hasattr(react_loop.rag, 'rag'):
-        try:
-            react_loop.rag.rag.add_document(save_path.name, text)
-        except Exception:
-            pass
 
+@app.post("/rag/web")
+def rag_ingest_web(payload: RAGWebRequest):
+    urls = [u.strip() for u in payload.urls.replace("\n", ",").split(",") if u.strip()]
+    if not urls:
+        return JSONResponse({"error": "At least one URL required"}, status_code=400)
+    try:
+        engine = _rag_engine()
+        ingested = []
+        errors = []
+        for url in urls:
+            try:
+                ingested.append(engine.ingest_web(url))
+            except ValueError as e:
+                errors.append({"url": url, "error": str(e)})
+        if not ingested and errors:
+            return JSONResponse({"error": errors[0]["error"]}, status_code=400)
+        return {
+            "message": f"Indexed {len(ingested)} web page(s).",
+            "sources": ingested,
+            "errors": errors,
+            "stats": engine.stats(),
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"Internal error: {e}"}, status_code=500)
+
+
+@app.get("/rag/sources")
+def rag_list_sources():
+    engine = _rag_engine()
+    return {"sources": engine.list_sources(), "stats": engine.stats()}
+
+
+@app.post('/upload')
+async def upload_file(file: UploadFile = File(...)):
+    """Backward-compatible single-file upload."""
+    result = await rag_upload_files([file])
+    if isinstance(result, JSONResponse):
+        return result
+    first = (result.get("sources") or [{}])[0]
     return {
-        "message": "Uploaded document added to RAG knowledge.",
-        "file": uploaded_name,
-        "stored_as": str(save_path),
-        "preview": text[:500]
+        "message": result.get("message"),
+        "file": first.get("title"),
+        "stats": result.get("stats"),
+        "preview": "",
     }
 
 
@@ -237,6 +285,90 @@ def resume_compare(payload: ResumeCompareRequest):
         return JSONResponse({"error": f"Internal error: {e}"}, status_code=500)
 
 
+def _agent_result(route: str, result: dict):
+    if result.get("error"):
+        return JSONResponse({"error": result["error"]}, status_code=400)
+    return {"route": route, "result": result, "final": result.get("final", "")}
+
+
+@app.post("/agents/debate")
+def agent_debate(payload: AgentQueryRequest):
+    from agents.debate_agent import DebateAgent
+
+    return _agent_result("debate", DebateAgent().run(payload.query))
+
+
+@app.post("/agents/testgen")
+def agent_testgen(payload: AgentQueryRequest):
+    from agents.testgen_agent import TestGenAgent
+
+    return _agent_result("testgen", TestGenAgent().run(payload.query))
+
+
+@app.post("/agents/refactor")
+def agent_refactor(payload: AgentQueryRequest):
+    from agents.refactor_agent import RefactorAgent
+
+    return _agent_result("refactor", RefactorAgent().run(payload.query))
+
+
+@app.post("/agents/knowledge-graph/build")
+def agent_graph_build():
+    from agents.knowledge_graph_agent import KnowledgeGraphAgent
+
+    return _agent_result("knowledge_graph", KnowledgeGraphAgent().build())
+
+
+@app.post("/agents/code-graph")
+def agent_code_graph():
+    from agents.code_graph_agent import CodeGraphAgent
+
+    return _agent_result("code_graph", CodeGraphAgent().run())
+
+
+@app.post("/agents/knowledge-graph/query")
+def agent_graph_query(payload: GraphQueryRequest):
+    from agents.knowledge_graph_agent import KnowledgeGraphAgent
+
+    return _agent_result("knowledge_graph", KnowledgeGraphAgent().query(payload.term))
+
+
+@app.get("/agents/project-builder/templates")
+def agent_project_templates():
+    from agents.project_builder_agent import ProjectBuilderAgent
+
+    return {"templates": ProjectBuilderAgent().list_modes()}
+
+
+@app.post("/agents/project-builder")
+def agent_project_builder(payload: ProjectBuildRequest):
+    """Templates use instant scaffold; custom spec uses decompose + build crew."""
+    template = (payload.template or "").strip().lower().replace(" ", "_")
+    if template:
+        from agents.project_builder_agent import ProjectBuilderAgent
+
+        return _agent_result(
+            "project_builder",
+            ProjectBuilderAgent().run(payload.spec, template=template),
+        )
+
+    from crews.project_builder_crew import ProjectBuilderCrew
+
+    spec = payload.spec.strip() or "Build a FastAPI application with SQLite"
+    return _agent_result("project_builder", ProjectBuilderCrew().run(spec))
+
+
+@app.get("/agents/knowledge-graph/export")
+def agent_graph_export():
+    from knowledge.graph_store import get_graph_store
+
+    store = get_graph_store()
+    return {
+        "mermaid": store.to_mermaid(),
+        "stats": {"nodes": len(store.nodes), "edges": len(store.edges)},
+    }
+
+
 @app.post("/chat")
 def chat(payload: ChatRequest):
     query = payload.message.strip()
@@ -247,17 +379,24 @@ def chat(payload: ChatRequest):
             return JSONResponse({"error": "Server not fully initialized"}, status_code=500)
 
         started = time.time()
-        route = router_agent.route(query)
+        routing = router_agent.route_with_meta(query)
+        route = routing["route"]
         result = react_loop.run(query=query, route=route)
         duration_ms = int((time.time() - started) * 1000)
-        execution = _build_execution(route, result, duration_ms)
+        execution = _build_execution(route, result, duration_ms, routing=routing)
 
         try:
             memory.save(query, str(result))
         except Exception:
             pass
 
-        payload = {"route": route, "result": result, "execution": execution}
+        payload = {
+            "route": route,
+            "routing": routing,
+            "agent_label": routing.get("agent_label", route),
+            "result": result,
+            "execution": execution,
+        }
         if route == "resume" and isinstance(result.get("raw_result"), dict):
             raw = result["raw_result"]
             payload["ats_score"] = raw.get("ats_score")

@@ -9,6 +9,12 @@ from agents.calculator_agent import CalculatorAgent
 from agents.travel_agent import TravelAgent
 from agents.resume_job_agent import ResumeJobAgent
 from agents.coding_crew import CodingAgentFacade
+from agents.debate_agent import DebateAgent
+from agents.testgen_agent import TestGenAgent
+from agents.refactor_agent import RefactorAgent
+from agents.knowledge_graph_agent import KnowledgeGraphAgent
+from crews.project_builder_crew import ProjectBuilderCrew
+from agents.code_graph_agent import CodeGraphAgent
 from llm import ask_llm, is_llm_unavailable
 
 
@@ -25,6 +31,12 @@ class ReActLoop:
         self.travel = TravelAgent()
         self.resume_job = ResumeJobAgent()
         self.coding = CodingAgentFacade()
+        self.debate = DebateAgent()
+        self.testgen = TestGenAgent()
+        self.refactor = RefactorAgent()
+        self.knowledge_graph = KnowledgeGraphAgent()
+        self.project_builder = ProjectBuilderCrew()
+        self.code_graph = CodeGraphAgent()
 
     def run(self, query: str, route: str):
         plan = self.planner.plan(query, route)
@@ -60,6 +72,24 @@ class ReActLoop:
         elif route == "resume":
             result = self.resume_job.run(query)
 
+        elif route == "debate":
+            result = self.debate.run(query)
+
+        elif route == "testgen":
+            result = self.testgen.run(query)
+
+        elif route == "refactor":
+            result = self.refactor.run(query)
+
+        elif route == "knowledge_graph":
+            result = self.knowledge_graph.run(query)
+
+        elif route == "code_graph":
+            result = self.code_graph.run(query)
+
+        elif route == "project_builder":
+            result = self.project_builder.run(query)
+
         else:
             ans = ask_llm(query)
             if isinstance(ans, str) and ans.startswith("[LLM unavailable"):
@@ -78,6 +108,14 @@ class ReActLoop:
             else:
                 result = {"answer": ans}
 
+        if isinstance(result, dict) and result.get("skip_summarize") and result.get("final"):
+            return {
+                "route": route,
+                "tot_plan": plan,
+                "raw_result": result,
+                "final": result["final"],
+            }
+
         final_prompt = f"""
 Summarize this result clearly for the user.
 
@@ -93,7 +131,6 @@ Result:
 
         final = ask_llm(final_prompt)
 
-        # If LLM is unavailable, provide a local fallback summary instead of the LLM text
         if is_llm_unavailable(final) or (isinstance(final, str) and "LLM unavailable" in final):
             if isinstance(result, dict):
                 if result.get('review') and not (isinstance(result.get('review'), str) and "LLM unavailable" in result.get('review')):

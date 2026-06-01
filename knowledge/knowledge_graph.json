@@ -1,0 +1,241 @@
+{
+  "nodes": {
+    "complexity": {
+      "id": "complexity",
+      "label": "Complexity",
+      "type": "entity",
+      "sources": [
+        "algorithms.txt"
+      ]
+    },
+    "sliding_window": {
+      "id": "sliding_window",
+      "label": "Sliding Window",
+      "type": "entity",
+      "sources": [
+        "algorithms.txt"
+      ]
+    },
+    "dijkstra": {
+      "id": "dijkstra",
+      "label": "Dijkstra",
+      "type": "entity",
+      "sources": [
+        "algorithms.txt"
+      ]
+    },
+    "binary_search": {
+      "id": "binary_search",
+      "label": "Binary Search",
+      "type": "entity",
+      "sources": [
+        "algorithms.txt"
+      ]
+    },
+    "two_pointers": {
+      "id": "two_pointers",
+      "label": "Two Pointers",
+      "type": "entity",
+      "sources": [
+        "algorithms.txt"
+      ]
+    },
+    "priority": {
+      "id": "priority",
+      "label": "Priority",
+      "type": "entity",
+      "sources": [
+        "algorithms.txt"
+      ]
+    },
+    "use": {
+      "id": "use",
+      "label": "Use",
+      "type": "entity",
+      "sources": [
+        "algorithms.txt"
+      ]
+    },
+    "queue": {
+      "id": "queue",
+      "label": "Queue",
+      "type": "entity",
+      "sources": [
+        "algorithms.txt"
+      ]
+    },
+    "python": {
+      "id": "python",
+      "label": "Python",
+      "type": "entity",
+      "sources": [
+        "coding_templates.txt",
+        "debugging_notes.txt"
+      ]
+    },
+    "binary": {
+      "id": "binary",
+      "label": "Binary",
+      "type": "entity",
+      "sources": [
+        "coding_templates.txt"
+      ]
+    },
+    "common_python": {
+      "id": "common_python",
+      "label": "Common Python",
+      "type": "entity",
+      "sources": [
+        "debugging_notes.txt"
+      ]
+    },
+    "wrong": {
+      "id": "wrong",
+      "label": "Wrong",
+      "type": "entity",
+      "sources": [
+        "debugging_notes.txt"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "source": "complexity",
+      "relation": "related_to",
+      "target": "sliding_window",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "complexity",
+      "relation": "related_to",
+      "target": "dijkstra",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "complexity",
+      "relation": "related_to",
+      "target": "binary_search",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "sliding_window",
+      "relation": "related_to",
+      "target": "dijkstra",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "sliding_window",
+      "relation": "related_to",
+      "target": "binary_search",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "sliding_window",
+      "relation": "related_to",
+      "target": "two_pointers",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "dijkstra",
+      "relation": "related_to",
+      "target": "binary_search",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "dijkstra",
+      "relation": "related_to",
+      "target": "two_pointers",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "dijkstra",
+      "relation": "related_to",
+      "target": "priority",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "binary_search",
+      "relation": "related_to",
+      "target": "two_pointers",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "binary_search",
+      "relation": "related_to",
+      "target": "priority",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "binary_search",
+      "relation": "related_to",
+      "target": "use",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "two_pointers",
+      "relation": "related_to",
+      "target": "priority",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "two_pointers",
+      "relation": "related_to",
+      "target": "use",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "two_pointers",
+      "relation": "related_to",
+      "target": "queue",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "priority",
+      "relation": "related_to",
+      "target": "use",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "priority",
+      "relation": "related_to",
+      "target": "queue",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "use",
+      "relation": "related_to",
+      "target": "queue",
+      "from_source": "algorithms.txt"
+    },
+    {
+      "source": "python",
+      "relation": "related_to",
+      "target": "binary",
+      "from_source": "coding_templates.txt"
+    },
+    {
+      "source": "python",
+      "relation": "related_to",
+      "target": "binary",
+      "from_source": "coding_templates.txt"
+    },
+    {
+      "source": "common_python",
+      "relation": "related_to",
+      "target": "python",
+      "from_source": "debugging_notes.txt"
+    },
+    {
+      "source": "common_python",
+      "relation": "related_to",
+      "target": "wrong",
+      "from_source": "debugging_notes.txt"
+    },
+    {
+      "source": "python",
+      "relation": "related_to",
+      "target": "wrong",
+      "from_source": "debugging_notes.txt"
+    }
+  ]
+}

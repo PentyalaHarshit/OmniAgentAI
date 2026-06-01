@@ -4,13 +4,13 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>OmniAgentAI</title>
-  <link rel="stylesheet" href="/static/style.css?v=4"/>
+  <link rel="stylesheet" href="/static/style.css?v=7"/>
 </head>
 <body>
   <div class="app">
     <header class="top-header">
       <h1>OmniAgentAI</h1>
-      <p class="tagline">Multi-agent dashboard — chat, analyze repos, score resumes</p>
+      <p class="tagline">Multi-agent dashboard — debate, tests, refactor, knowledge graph, project builder</p>
     </header>
 
     <div class="dashboard-grid">
@@ -84,16 +84,22 @@
               <input id="jobFile" type="file" accept=".pdf,.docx,.txt,.csv"/>
             </div>
           </div>
-          <button type="button" class="btn-primary compare-btn" onclick="compareResumeJob()">Compare &amp; score ATS</button>
+          <div class="resume-actions">
+            <button type="button" class="btn-primary compare-btn" onclick="compareResumeJob()">Compare &amp; score ATS</button>
+          </div>
         </section>
 
-        <div class="upload-bar">
-          <input id="file" type="file" accept=".pdf,.docx,.txt,.csv"/>
-          <button type="button" onclick="uploadFile()">Upload to RAG</button>
-        </div>
+        <section class="panel rag-panel">
+          <h2>Multi-file RAG</h2>
+          <p class="hint">Index PDF, DOCX, TXT, and CSV files — then ask questions in chat.</p>
+
+          <h3 class="rag-subhead">Files</h3>
+          <input id="ragFiles" type="file" accept=".pdf,.docx,.txt,.csv" multiple/>
+          <button type="button" class="btn-primary" onclick="ragUploadFiles()">Add files to RAG</button>
+        </section>
       </main>
     </div>
   </div>
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>
